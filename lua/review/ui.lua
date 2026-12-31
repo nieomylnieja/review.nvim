@@ -284,6 +284,11 @@ local function render(s, buf, t, groups, width, anchor, span, original)
         if s.reader and s.reader.source == buf then
           s.reader.refresh()
         end
+        -- A finished diagram can make this discussion taller than it was at the first reveal.
+        local shown = s.revealed
+        if shown and shown.thread.buf == buf and position(shown.thread) == anchor then
+          M.reveal(s, shown.thread, shown.win, shown.line)
+        end
       end,
     }
     groups[anchor] = view
@@ -479,6 +484,57 @@ end
 function M.thread_range(t)
   local last = position(t)
   return t.start_line or last, last
+end
+
+-- Scroll the window until the discussion of the thread fits below the cursor.
+-- The cursor stays on its line and keeps its scroll margin, so a discussion
+-- that is taller than the remaining rows stays cut off at the bottom.
+-- Pass the line of an earlier reveal to repeat it only while the cursor is still there.
+function M.reveal(s, thread, win, line)
+  win = win or api.nvim_get_current_win()
+  s.revealed = nil
+  if
+    s.passive
+    or thread.side == "LEFT"
+    or thread.unavailable
+    or not thread.last_row
+    or not api.nvim_win_is_valid(win)
+    or not vim.tbl_contains(s.threads, thread)
+  then
+    return
+  end
+  local buf, cursor = api.nvim_win_get_buf(win), api.nvim_win_get_cursor(win)[1]
+  local anchor = thread.buf == buf and position(thread)
+  -- An open reader has its own position in the window.
+  if not anchor or cursor > anchor or (line and line ~= cursor) or (s.reader and s.reader.source == buf) then
+    return
+  end
+  s.revealed = { thread = thread, win = win, line = cursor }
+  api.nvim_win_call(win, function()
+    local height = vim.fn.getwininfo(win)[1].height
+    local margin = math.min(vim.wo[win].scrolloff, math.floor((height - 1) / 2))
+    -- Neovim counts the discussion as filler of the next line, so add its rows.
+    local rows = api.nvim_win_text_height(win, {
+      start_row = cursor - 1,
+      start_vcol = vim.fn.virtcol(".") - 1,
+      end_row = anchor - 1,
+    }).all + thread.last_row
+    for _ = 1, height do
+      local above = vim.fn.winline() - 1
+      local top = vim.fn.winsaveview()
+      -- Ctrl-E removes one filler row, or one whole wrapped line without 'smoothscroll'.
+      local step = (top.topfill > 0 or vim.wo[win].smoothscroll) and 1
+        or api.nvim_win_text_height(win, {
+          start_row = top.topline - 1,
+          start_vcol = 0,
+          end_row = top.topline - 1,
+        }).all
+      if above + rows <= height or above - step < margin then
+        break
+      end
+      vim.cmd.normal({ args = { vim.keycode("<C-e>") }, bang = true })
+    end
+  end)
 end
 
 function M.peek(s, selected)
@@ -1014,6 +1070,10 @@ function M.comment(s, first, target, editing, old, overview)
         discussion.folded = false
       end
       refresh(s, buf, discussion)
+      -- The reader positions a discussion on deleted lines, and the overview draws its own rows.
+      if not old and not overview then
+        M.reveal(s, discussion, win)
+      end
       b.modified = false
       if problem then
         vim.notify("Draft saved locally. " .. problem, vim.log.levels.WARN)

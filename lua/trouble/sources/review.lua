@@ -70,6 +70,10 @@ local function action(desc, opts)
       end
       vim.api.nvim_win_set_cursor(0, { math.min(first, vim.api.nvim_buf_line_count(0)), 0 })
       vim.cmd("normal! zzzv")
+      -- The list can leave too few rows below the centered line for the discussion.
+      if ctx.item then
+        ui.reveal(s, t)
+      end
     end,
   }
 end

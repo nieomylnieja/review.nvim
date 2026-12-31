@@ -27,3 +27,16 @@ assert(vim.fn.maparg("<Space>ga", "n") == "", "A review mapping outlived the rev
 t.demo()
 assert(t.overlay(source):find("A standalone draft", 1, true), "The draft did not persist")
 assert(t.text(source) == before and not vim.bo[source].modified, "The review changed the source file")
+
+-- A comment saved on the last row of the window scrolls into view.
+api.nvim_win_set_cursor(0, { 16, 0 })
+vim.cmd("normal! zb")
+t.key("<Space>ga")
+api.nvim_buf_set_lines(0, 0, -1, false, { "A draft", "on the last row" })
+vim.cmd.write()
+t.wait_for(function()
+  return api.nvim_get_current_buf() == source
+end, "The draft on the last row did not close")
+assert(t.overlay(source):find("on the last row", 1, true), "The draft on the last row is missing after :w")
+assert(vim.fn.line(".") == 16, "The saved comment moved the cursor")
+assert(t.cut_rows(0) == 0, "The window cuts off the saved comment")
