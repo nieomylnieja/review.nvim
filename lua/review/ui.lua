@@ -44,8 +44,10 @@ function M.open_comment(buf, config)
   local source = api.nvim_get_current_buf()
   local source_win = api.nvim_get_current_win()
   vim.b[buf].review_source_win = source_win
+  -- A global statusline follows the focused window. Otherwise the source keeps its own.
+  local global = vim.o.laststatus == 3
   local lualine = package.loaded.lualine
-  if lualine then
+  if lualine and global then
     local function refresh()
       lualine.refresh({ scope = "window", place = { "statusline" }, force = true })
     end
@@ -54,7 +56,9 @@ function M.open_comment(buf, config)
     api.nvim_create_autocmd("ModeChanged", { buffer = buf, callback = refresh })
   end
   local win = api.nvim_open_win(buf, true, config)
-  vim.wo[win].statusline = vim.wo[source_win].statusline
+  -- Any local value outside global mode would draw a statusline over the line below the float.
+  local statusline = global and vim.wo[source_win].statusline or ""
+  api.nvim_set_option_value("statusline", statusline, { scope = "local", win = win })
   -- The source cursor stops moving while the comment has focus.
   local illuminate = package.loaded["illuminate.highlight"]
   if illuminate then
@@ -783,7 +787,9 @@ function M.comment(s, first, target, editing, old, overview)
   b.buftype, b.bufhidden, b.swapfile = "acwrite", "wipe", false
   b.comments, b.formatoptions = "", ""
   b.autoindent, b.smartindent = false, false
-  api.nvim_buf_set_name(draft, "review-draft://" .. draft)
+  -- Statusline plugins look for the Git branch in the directory of the current buffer.
+  -- Neovim does not shorten this name for display, so pass it relative to the working directory.
+  api.nvim_buf_set_name(draft, vim.fn.fnamemodify(s.root .. "/review-draft-" .. draft, ":."))
   api.nvim_buf_set_lines(draft, 0, -1, false, lines)
   b.modified = false
   local source = old and old.text or api.nvim_buf_get_lines(buf, n - 1, n, false)[1]
