@@ -4,6 +4,8 @@ local go = root .. "/.deps/tree-sitter-go"
 vim.opt.runtimepath:append(root .. "/.deps/nord.nvim")
 vim.o.background = "dark"
 vim.cmd.colorscheme("nord")
+-- The selection of the colorscheme is hard to see on a diff line in a GIF.
+vim.api.nvim_set_hl(0, "Visual", { bg = "#445771" })
 dofile(root .. "/tests/minimal_init.lua")
 
 vim.treesitter.language.add("go", { path = go .. "/go.so" })

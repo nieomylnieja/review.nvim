@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Render the tapes in assets/tapes to GIFs in assets, all in parallel.
-# Pass names such as "review" to render only those tapes.
-# Requires VHS, a C compiler and the Mononoki Nerd Font.
+# Pass names such as "review" to render only those GIFs.
+# The "markdown" GIF has no tape. WezTerm records it, because VHS cannot draw images.
+# Requires VHS, WezTerm, Xvfb, FFmpeg, a C compiler and the Mononoki Nerd Font.
 
 set -euo pipefail
 
@@ -41,11 +42,15 @@ main() {
   export FONTCONFIG_FILE="${tmp}/fonts.conf"
 
   local names=("$@") name tape pids=() status=0 pid
-  ((${#names[@]})) || names=(overview review threads)
+  ((${#names[@]})) || names=(overview review threads markdown)
   for name in "${names[@]}"; do
-    tape="assets/tapes/${name}.tape"
-    vhs validate "${tape}"
-    vhs --quiet "${tape}" &
+    if [[ "${name}" == markdown ]]; then
+      ./scripts/record-markdown.bash &
+    else
+      tape="assets/tapes/${name}.tape"
+      vhs validate "${tape}"
+      vhs --quiet "${tape}" &
+    fi
     pids+=("$!")
   done
   for pid in "${pids[@]}"; do
