@@ -1,5 +1,6 @@
 local api = vim.api
 local diff = require("review.diff")
+local hint = require("review.keys").hint
 local project = require("review.project")
 local sample = require("review.sample")
 local ui = require("review.ui")
@@ -62,7 +63,7 @@ local function report(s, warning, refreshed)
   end
   if store.has_detached(s) then
     vim.notify(
-      "Detached drafts · Space g t to view · Space g a copy · Space g d discard",
+      ("Detached drafts · %s to view · %s copy · %s discard"):format(hint("gt"), hint("ga"), hint("gd")),
       vim.log.levels.WARN
     )
   elseif not warning then
@@ -71,8 +72,8 @@ local function report(s, warning, refreshed)
     if refreshed then
       vim.notify("Refreshed " .. name)
     elseif api.nvim_buf_get_name(0) == "" then
-      local hint = vim.o.columns >= 80 and " · Space e tree · Space g t threads" or ""
-      vim.notify(("%s · %d files%s"):format(name, vim.tbl_count(s.files), hint))
+      local threads = vim.o.columns >= 80 and (" · %s threads"):format(hint("gt")) or ""
+      vim.notify(("%s · %d files%s"):format(name, vim.tbl_count(s.files), threads))
     end
   end
 end
@@ -131,7 +132,7 @@ function M.refresh()
       return
     end
     if s.branch ~= fresh.branch or (s.pr and s.pr.id) ~= (fresh.pr and fresh.pr.id) then
-      return failed("The branch or PR changed. Reopen review mode with Space g r.")
+      return failed("The branch or PR changed. Reopen review mode with " .. hint("gr") .. ".")
     end
     if fresh.pr and not fresh.threads_loaded then
       return failed(warning or "Could not load all review threads.")
