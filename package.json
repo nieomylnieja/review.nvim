@@ -1,0 +1,7 @@
+{
+  "name": "review-nvim",
+  "private": true,
+  "dependencies": {
+    "beautiful-mermaid": "1.1.3"
+  }
+}
