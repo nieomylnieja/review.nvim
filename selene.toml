@@ -1,0 +1,7 @@
+std = "neovim"
+
+[lints]
+# Extmark options and Tree-sitter ranges use mixed tables.
+mixed_table = "allow"
+# Nested callbacks reuse short names such as win, buf and text.
+shadowing = "allow"

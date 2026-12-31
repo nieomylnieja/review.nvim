@@ -1,0 +1,11 @@
+# Dependencies
+.deps/
+node_modules/
+
+# Devbox and direnv
+.devbox/
+.direnv/
+
+# IDE
+.idea/
+.vscode/

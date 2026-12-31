@@ -1,0 +1,93 @@
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+categories:
+  - title: ⚠️  Breaking Changes
+    when:
+      labels:
+        - breaking-change
+  - title: 🚀 Features
+    when:
+      labels:
+        - enhancement
+  - title: 💻 Fixed Vulnerabilities
+    when:
+      labels:
+        - security
+  - title: 🐞 Bug Fixes
+    when:
+      labels:
+        - bug
+  - title: 🧰 Maintenance
+    collapse-after: 3
+    when:
+      labels:
+        - chore
+        - infrastructure
+        - dependencies
+        - test
+  - type: version-resolver
+    semver-increment: major
+    when:
+      labels:
+        - major
+  - type: version-resolver
+    semver-increment: minor
+    when:
+      labels:
+        - minor
+        - breaking-change
+  - type: version-resolver
+    semver-increment: patch
+    when:
+      labels:
+        - patch
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) @$CHANGE_AUTHOR"
+change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
+autolabeler:
+  # Pull requests scope.
+  - label: enhancement
+    title:
+      - "/^feat:/i"
+  - label: chore
+    title:
+      - "/^chore:/i"
+  - label: infrastructure
+    title:
+      - "/^infra:/i"
+  - label: security
+    title:
+      - "/^sec:/i"
+  - label: bug
+    title:
+      - "/^fix:/i"
+  - label: documentation
+    title:
+      - "/^doc:/i"
+  - label: test
+    title:
+      - "/^test:/i"
+  - label: breaking-change
+    body:
+      - "/^## Breaking Changes/im"
+  # Version labels.
+  - label: minor
+    title:
+      - "/^feat:/i"
+  - label: patch
+    title:
+      - "/^fix:/i"
+      - "/^sec:/i"
+      - "/^chore:/i"
+      - "/^infra:/i"
+      - "/^doc:/i"
+      - "/^test:/i"
+    branch:
+      - "/^renovate_/"
+replacers:
+  # Remove unlabeled or uncategorized PRs.
+  - search: "/# What's Changed.*?\\n## /s"
+    replace: "# What's Changed\n\n## "
+template: |
+  # What's Changed
+
+  $CHANGES
