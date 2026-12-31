@@ -11,7 +11,7 @@ function M.find(line, personal)
     return
   end
   if target == "session-expired.png" then
-    target = root .. "/" .. target
+    target = root .. "/assets/" .. target
   elseif not (personal and target:match("^/")) and not target:match("^https://[^%s]+$") then
     return
   end
