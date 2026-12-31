@@ -21,7 +21,8 @@ Pass your options through it, and it keeps your filters, decorators and keymaps:
 
 - Changed filenames get their own colors, and deleted files appear in their folders.
 - Keys that you map to an `api.node.open` function also open deleted files.
-- `U` hides the unchanged files during a review, unless you map it to something else.
+- `U` hides the unchanged files during a review,
+  unless you map it to something else.
 
 ## Keys in comments
 
