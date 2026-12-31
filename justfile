@@ -68,10 +68,10 @@ check-workflows:
     @{{ print_step }} "Running actionlint"
     actionlint
 
-# Check spelling, rules are defined in cspell.json
+# Check spelling, rules are defined in cspell.json. Ignore the personal cspell settings that CI does not have
 check-spell:
     @{{ print_step }} "Verifying spelling"
-    cspell --no-progress --dot --gitignore '**/**'
+    XDG_CONFIG_HOME=/dev/null cspell --no-progress --dot --gitignore '**/**'
 
 # Check for trailing whitespaces in any of the projects' files
 check-trailing:
