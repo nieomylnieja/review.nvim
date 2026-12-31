@@ -27,8 +27,11 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
   event = { "BufReadPost", "BufNewFile" },
   cmd = { "Review", "ReviewDemo" },
   dependencies = {
-    { "folke/trouble.nvim", opts = { focus = true } },
-    { "nvim-tree/nvim-tree.lua", opts = {} },
+    { "folke/trouble.nvim", opts = {} },
+    {
+      "nvim-tree/nvim-tree.lua",
+      opts = function(_, opts) return require("review.tree").extend(opts) end,
+    },
     { "lewis6991/gitsigns.nvim", opts = {} },
   },
   keys = {
@@ -64,7 +67,8 @@ Press `<leader>gr` to start the review.
 
 ### Files and threads
 
-NvimTree shows the status of each file.
+NvimTree shows the status of each file, including deleted files.
+`U` hides the unchanged files.
 `<leader>gt` lists every thread in Trouble.
 
 ![Filter the file tree and jump to a thread](assets/threads.gif)
@@ -106,7 +110,7 @@ opts = {
 The colors follow your colorscheme.
 To change one, define its [highlight group](lua/review/highlights.lua).
 
-See [Integrations](docs/integrations.md) for deleted files in NvimTree
+See [Integrations](docs/integrations.md) for your own NvimTree setup
 and for lualine, bufferline and dressing.
 
 ## Develop

@@ -310,6 +310,106 @@ function M.toggle_filter()
   end
 end
 
+-- NvimTree accepts one function or a list of patterns, and a review needs the function.
+local function matcher(custom)
+  if type(custom) == "function" then
+    return custom
+  end
+  return function(path)
+    local name, relative = vim.fs.basename(path), vim.fn.fnamemodify(path, ":.")
+    return vim.iter(custom or {}):any(function(pattern)
+      return pattern == "*." .. vim.fn.fnamemodify(name, ":e")
+        or vim.fn.match(relative, pattern) ~= -1
+        or vim.fn.match(name, pattern) ~= -1
+    end)
+  end
+end
+
+-- Send every key that opens a file through open_deleted, whichever keys the user chose.
+local function bind(buf)
+  local tree = require("nvim-tree.api")
+  local open = tree.node.open
+  local actions = {}
+  for name, opts in pairs({
+    edit = {},
+    drop = {},
+    no_window_picker = {},
+    replace_tree_buffer = {},
+    tab = {},
+    tab_drop = {},
+    preview = { focus_tree = true },
+    preview_no_picker = { focus_tree = true },
+    vertical = { vsplit = true },
+    vertical_no_picker = { vsplit = true },
+    horizontal = { split = true },
+    horizontal_no_picker = { split = true },
+  }) do
+    if open[name] then
+      actions[open[name]] = opts
+    end
+  end
+  local function map(lhs, fn, desc)
+    vim.keymap.set("n", lhs, fn, { buffer = buf, desc = desc, silent = true, nowait = true })
+  end
+  local filter = { callback = nil, free = true }
+  for _, key in ipairs(api.nvim_buf_get_keymap(buf, "n")) do
+    local action, opts = key.callback, actions[key.callback]
+    if opts then
+      map(key.lhs, function()
+        if not M.open_deleted(opts) then
+          action()
+        end
+      end, key.desc)
+    elseif key.lhs == "U" then
+      filter = { callback = action, free = action == tree.tree.toggle_custom_filter }
+    end
+  end
+  if filter.free then
+    map("U", function()
+      if active then
+        M.toggle_filter()
+      elseif filter.callback then
+        filter.callback()
+      end
+    end, "Toggle changed files in a review")
+  end
+end
+
+-- Add the review features to the options for require("nvim-tree").setup().
+function M.extend(opts)
+  opts = opts or {}
+  local tree = require("nvim-tree.api")
+  local Review = tree.Decorator:extend()
+  function Review:new()
+    self.enabled = true
+    self.highlight_range = "name"
+    M.prepare()
+  end
+  function Review:highlight_group(node)
+    return M.highlight_group(node)
+  end
+  local decorators = opts.renderer and opts.renderer.decorators
+    or { "Git", "Open", "Hidden", "Modified", "Bookmark", "Diagnostics", "Copied", "Cut" }
+  local hidden = matcher(opts.filters and opts.filters.custom)
+  local attach = type(opts.on_attach) == "function" and opts.on_attach
+    or tree.config.mappings.default_on_attach
+  return vim.tbl_extend("force", opts, {
+    -- prepare() must run before NvimTree copies its nodes for the other decorators.
+    renderer = vim.tbl_extend("force", opts.renderer or {}, {
+      decorators = vim.list_extend({ Review }, decorators),
+    }),
+    filters = vim.tbl_extend("force", opts.filters or {}, {
+      custom = function(path)
+        return M.filter(path) or hidden(path)
+      end,
+    }),
+    on_attach = function(buf)
+      attach(buf)
+      bind(buf)
+    end,
+  })
+end
+
 function M.update(s)
   detach(s)
   s.paths, s.visible, s.deleted = {}, {}, {}

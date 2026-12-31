@@ -958,7 +958,10 @@ function M.comment(s, first, target, editing, old, overview)
       assert(existing or text:match("%S"), "Empty review comment")
       if s.pr and existing and not existing.unsynced then
         assert(existing.pending and existing.mine, "Published comments are read-only")
-        assert(text:match("%S"), "Use Space g d to delete a pending GitHub comment")
+        assert(
+          text:match("%S"),
+          "Use " .. require("review.keys").hint("gd") .. " to delete a pending GitHub comment"
+        )
       end
       local comment
       if text:match("%S") then

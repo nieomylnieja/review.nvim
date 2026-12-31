@@ -31,7 +31,9 @@ local function action(desc, opts)
         end
         vim.fn.setreg("r", t.comments[1].body, "v")
         return vim.notify(
-          [[Copied Markdown to register r. Press Space g a on a source line, then Ctrl-r r in Insert mode.]]
+          ("Copied Markdown to register r. Press %s on a source line, then Ctrl-r r in Insert mode."):format(
+            require("review.keys").hint("ga")
+          )
         )
       end
       if
@@ -83,6 +85,7 @@ M.config = {
       sort = { "filename", "pos", "index" },
       max_items = math.huge,
       auto_preview = false,
+      focus = true,
       -- A focused preview would otherwise move the selection back to the source file.
       follow = false,
       events = {

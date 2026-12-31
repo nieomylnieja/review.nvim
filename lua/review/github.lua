@@ -165,7 +165,10 @@ function M.toggle_viewed(s, path, redraw)
       path = path,
     })
     -- GitHub accepts a path without an expected head. A push can race the write.
-    check(same_pr(s, result.pullRequest), "Could not confirm the viewed state. Refresh with Space g u.")
+    check(
+      same_pr(s, result.pullRequest),
+      "Could not confirm the viewed state. Refresh with " .. require("review.keys").hint("gu") .. "."
+    )
     s.viewed[path] = mark and "VIEWED" or "UNVIEWED"
     redraw(mark)
   end)
@@ -345,7 +348,9 @@ local function pending(s)
   check(not s.draft, "Finish your current draft before submitting")
   check(
     not store.has_detached(s),
-    "Recover or discard detached drafts in Trouble (Space g t) before submitting"
+    "Recover or discard detached drafts in Trouble ("
+      .. require("review.keys").hint("gt")
+      .. ") before submitting"
   )
   check(not next(s.changes), "Save or discard local edits and replies before submitting")
   for _, t in ipairs(s.threads) do

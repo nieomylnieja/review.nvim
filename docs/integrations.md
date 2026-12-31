@@ -5,43 +5,30 @@ Each one connects review.nvim to a plugin that you already use.
 
 ## NvimTree
 
-The tree marks changed files without any setup.
-This configuration also shows deleted files and colors the filenames.
-`U` hides unchanged files, and `Enter` opens the original text of a deleted file.
+`require("review.tree").extend()` adds the review features to your NvimTree options.
+Pass your options through it, and it keeps your filters, decorators and keymaps:
 
 ```lua
 {
   "nvim-tree/nvim-tree.lua",
   config = function()
-    local api = require("nvim-tree.api")
-    local review = require("review")
-
-    local Review = api.Decorator:extend()
-    function Review:new()
-      self.enabled = true
-      self.highlight_range = "name"
-      review.tree.prepare()
-    end
-    function Review:highlight_group(node)
-      return review.tree.highlight_group(node)
-    end
-
-    require("nvim-tree").setup({
-      renderer = { decorators = { Review, "Git", "Open", "Hidden", "Modified" } },
-      filters = { custom = review.filter },
-      on_attach = function(buf)
-        api.config.mappings.default_on_attach(buf)
-        vim.keymap.set("n", "U", review.tree.toggle_filter, { buffer = buf })
-        vim.keymap.set("n", "<CR>", function()
-          if not review.tree.open_deleted() then
-            api.node.open.edit()
-          end
-        end, { buffer = buf })
-      end,
-    })
+    require("nvim-tree").setup(require("review.tree").extend({
+      filters = { dotfiles = true },
+    }))
   end,
 }
 ```
+
+- Changed filenames get their own colors, and deleted files appear in their folders.
+- Keys that you map to an `api.node.open` function also open deleted files.
+- `U` hides the unchanged files during a review, unless you map it to something else.
+
+## Keys in comments
+
+If you have mapped `H`, `L`, `Ctrl-h`, `Ctrl-j`, `Ctrl-k` or `Ctrl-l`,
+these keys run your mappings from the source window.
+Use this to change the buffer or the split from a comment.
+Keys that you have not mapped move the cursor in the comment.
 
 ## Statusline
 

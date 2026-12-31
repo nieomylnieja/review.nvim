@@ -1,4 +1,5 @@
 local api = vim.api
+local hint = require("review.keys").hint
 local M = {}
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 
@@ -18,7 +19,7 @@ function M.find(line, personal)
   return { name = alt and alt ~= "" and alt or "image", target = target }
 end
 
--- Give md-render ordinary links in place of attachments. Only K or Space g i
+-- Give md-render ordinary links in place of attachments. Only K or <leader>gi
 -- should load an image, and examples inside inline code must stay literal.
 function M.markdown(line, images, personal)
   if not line:find("![", 1, true) and not line:find("<img", 1, true) then
@@ -49,7 +50,10 @@ end
 
 local function preview(target)
   if not vim.env.WEZTERM_PANE or not api.nvim_ui_send then
-    vim.notify("Preview needs Neovim in WezTerm. Use Space g x to open the image.", vim.log.levels.WARN)
+    vim.notify(
+      "Preview needs Neovim in WezTerm. Use " .. hint("gx") .. " to open the image.",
+      vim.log.levels.WARN
+    )
     return
   end
   -- Match the profile's rounded ToggleTerm float, with room for the border on small screens.
@@ -93,7 +97,7 @@ local function preview(target)
     end
     if result.code ~= 0 or result.stdout == "" then
       close()
-      vim.notify("Could not preview the image. Use Space g x to open it.", vim.log.levels.WARN)
+      vim.notify("Could not preview the image. Use " .. hint("gx") .. " to open it.", vim.log.levels.WARN)
       return
     end
     vim.bo[buf].modifiable = true

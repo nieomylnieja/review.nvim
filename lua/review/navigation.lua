@@ -100,9 +100,21 @@ local function has_neighbor(source, direction)
   end)
 end
 
--- A comment float has no split neighbors. Run the profile's mappings from its source window.
+local function mapped(source, key)
+  return api.nvim_win_call(source, function()
+    local map = vim.fn.maparg(key, "n", false, true)
+    -- Neovim maps some keys by itself, such as Ctrl-l, and describes them as ":help CTRL-L-default".
+    return next(map) ~= nil and not (map.desc or ""):find("^:help .*%-default$")
+  end)
+end
+
+-- A comment float has no split neighbors. Run the user's mappings from its source window.
+-- Without a mapping, these keys are ordinary motions that must stay in the comment.
 function M.buffer_keys(buf, source, leave)
   local function map(key, desc, direction)
+    if not mapped(source, key) then
+      return
+    end
     vim.keymap.set("n", key, function()
       if not api.nvim_win_is_valid(source) then
         return

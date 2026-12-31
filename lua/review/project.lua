@@ -296,7 +296,12 @@ function M.load(s, ready, failed)
   s.branch = M.branch(s.root, s.head)
   local function local_review(warning)
     if s.require_pr then
-      return failed(warning or "The PR is no longer open. Reopen review mode with Space g r.")
+      return failed(
+        warning
+          or "The PR is no longer open. Reopen review mode with "
+            .. require("review.keys").hint("gr")
+            .. "."
+      )
     end
     local files, err = M.local_files(s)
     if not files then
