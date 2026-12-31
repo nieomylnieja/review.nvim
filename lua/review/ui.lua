@@ -514,9 +514,11 @@ function M.reveal(s, thread, win, line)
     local height = vim.fn.getwininfo(win)[1].height
     local margin = math.min(vim.wo[win].scrolloff, math.floor((height - 1) / 2))
     -- Neovim counts the discussion as filler of the next line, so add its rows.
+    -- The column selects the cursor row of a wrapped line. Without 'wrap' the line
+    -- has one row, but a column past the window width would still skip that row.
     local rows = api.nvim_win_text_height(win, {
       start_row = cursor - 1,
-      start_vcol = vim.fn.virtcol(".") - 1,
+      start_vcol = vim.wo[win].wrap and vim.fn.virtcol(".") - 1 or 0,
       end_row = anchor - 1,
     }).all + thread.last_row
     for _ = 1, height do
