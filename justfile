@@ -39,7 +39,7 @@ test-profile:
     @{{ print_step }} "Running profile tests"
     cd ~/.dotfiles && nvim --headless -i NONE -c 'luafile {{ justfile_directory() }}/tests/profile.lua'
 
-# Record the README GIFs. Requires VHS, a C compiler and the Mononoki Nerd Font
+# Record the README GIFs. Requires VHS, WezTerm, Xvfb, FFmpeg, a C compiler and the Mononoki Nerd Font
 record:
     @{{ print_step }} "Recording GIFs"
     {{ scripts_dir }}/record.bash

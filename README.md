@@ -3,7 +3,7 @@
 Review GitHub pull requests in Neovim, in the files that you already have open.
 Your LSP, Tree-sitter, keymaps and splits keep working.
 
-![Read a discussion, select lines and save a comment](assets/review.gif)
+![Read a discussion, select lines and save a comment with a diagram](assets/review.gif)
 
 - Read, write, resolve and submit review threads next to the code.
 - See the diff inline, with word-level changes and syntax colors.
@@ -72,6 +72,13 @@ NvimTree shows the status of each file, including deleted files.
 `<leader>gt` lists every thread in Trouble.
 
 ![Filter the file tree and jump to a thread](assets/threads.gif)
+
+### Markdown
+
+Comments render as Markdown, and Mermaid diagrams draw as text.
+In WezTerm, `<leader>gi` previews an attached image.
+
+![Read a comment with a diagram and preview its image](assets/markdown.gif)
 
 ## Keymaps
 
